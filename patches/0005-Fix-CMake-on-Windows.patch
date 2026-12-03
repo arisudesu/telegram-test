@@ -1,0 +1,31 @@
+From ad226be739cb9e1447a9f964ee15671c2020228f Mon Sep 17 00:00:00 2001
+From: Arisu Desu <arisudesu@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 02:28:35 +0300
+Subject: [PATCH] Fix CMake on Windows
+
+---
+ TMessagesProj/jni/voip/CMakeLists.txt | 8 +++++++-
+ 1 file changed, 7 insertions(+), 1 deletion(-)
+
+diff --git a/TMessagesProj/jni/voip/CMakeLists.txt b/TMessagesProj/jni/voip/CMakeLists.txt
+index 7f925c8cf..72431b8ab 100644
+--- a/TMessagesProj/jni/voip/CMakeLists.txt
++++ b/TMessagesProj/jni/voip/CMakeLists.txt
+@@ -24,7 +24,13 @@ foreach(shim
+     list(GET shim_parts 0 shim_link)
+     list(GET shim_parts 1 shim_target)
+     if (NOT EXISTS ${WEBRTC_SHIMS}/${shim_link})
+-        file(CREATE_LINK ${CMAKE_HOME_DIRECTORY}/${shim_target} ${WEBRTC_SHIMS}/${shim_link} SYMBOLIC)
++        if (CMAKE_HOST_WIN32)
++            file(TO_NATIVE_PATH "${WEBRTC_SHIMS}/${shim_link}" _dstDir)
++            file(TO_NATIVE_PATH "${CMAKE_HOME_DIRECTORY}/${shim_target}" _srcDir)
++            execute_process(COMMAND cmd.exe /c mklink /J "${_dstDir}" "${_srcDir}")
++        else ()
++            file(CREATE_LINK ${CMAKE_HOME_DIRECTORY}/${shim_target} ${WEBRTC_SHIMS}/${shim_link} SYMBOLIC)
++        endif ()
+     endif()
+ endforeach()
+ 
+-- 
+2.56.1.windows.1
+
