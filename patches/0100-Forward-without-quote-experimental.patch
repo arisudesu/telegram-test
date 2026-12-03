@@ -1,0 +1,160 @@
+From bde85bd4d7d61ece79933eaf784ddb301702e62a Mon Sep 17 00:00:00 2001
+From: Arisu Desu <arisudesu@users.noreply.github.com>
+Date: Fri, 4 Dec 2026 01:59:51 +0300
+Subject: [PATCH] Forward without quote experimental
+
+---
+ .../java/org/telegram/ui/ChatActivity.java    | 38 +++++++++++++++----
+ TMessagesProj/src/main/res/values/strings.xml |  1 +
+ 2 files changed, 31 insertions(+), 8 deletions(-)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+index ef506a690..057573292 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
+@@ -835,6 +835,8 @@ public class ChatActivity extends BaseFragment implements
+     private CharSequence formwardingNameText;
+     private MessageObject forwardingMessage;
+     private MessageObject.GroupedMessages forwardingMessageGroup;
++    private boolean forwardingHideForwardSendersName;
++    private boolean forwardingHideCaption;
+     private MessageObject.GroupedMessages replyingQuoteGroup;
+     public MessageObject replyingTopMessage;
+     private ReplyQuote replyingQuote;
+@@ -1302,6 +1304,8 @@ public class ChatActivity extends BaseFragment implements
+     public final static int OPTION_STOP_LIVE_LOCATION = 118;
+     public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
+ 
++    public final static int OPTION_FORWARD_NO_QUOTE = 500;
++
+     private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
+             NotificationCenter.messagesRead,
+             NotificationCenter.threadMessagesRead,
+@@ -11595,7 +11599,7 @@ public class ChatActivity extends BaseFragment implements
+         } else if (replyingMessageObject != null && replyingMessageObject != threadMessageObject) {
+             showFieldPanelForReply(replyingMessageObject);
+         } else if (messagePreviewParams != null && messagePreviewParams.forwardMessages != null) {
+-            showFieldPanelForForward(true, messagePreviewParams.forwardMessages.messages);
++            showFieldPanelForForward(true, messagePreviewParams.forwardMessages.messages, messagePreviewParams.hideForwardSendersName, messagePreviewParams.hideCaption);
+         } else if (editingMessageObject != null) {
+             showFieldPanelForEdit(true, editingMessageObject);
+         } else {
+@@ -15549,7 +15553,10 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     public void showFieldPanelForForward(boolean show, ArrayList<MessageObject> messageObjectsToForward) {
+-        showFieldPanel(show, null, null, messageObjectsToForward, null, true, 0, null, false, 0, true);
++        showFieldPanelForForward(show, messageObjectsToForward, false, false);
++    }
++    public void showFieldPanelForForward(boolean show, ArrayList<MessageObject> messageObjectsToForward, boolean hideForwardSendersName, boolean hideCaption) {
++        showFieldPanel(show, null, null, messageObjectsToForward, null, true, 0, null, false, 0, true, hideForwardSendersName, hideCaption);
+     }
+ 
+     public void showFieldPanelForReply(MessageObject messageObjectToReply) {
+@@ -15566,20 +15573,26 @@ public class ChatActivity extends BaseFragment implements
+     }
+ 
+     public void showFieldPanelForSuggestionParams(MessageSuggestionParams suggestionParams) {
+-        showFieldPanel(true, null, null, null, null, true, 0, null, false, 0, suggestionParams, true);
++        showFieldPanel(true, null, null, null, null, true, 0, null, false, 0, suggestionParams, true, false, false);
+     }
+ 
+     public void showFieldPanel(boolean show, MessageObject messageObjectToReply, MessageObject messageObjectToEdit, ArrayList<MessageObject> messageObjectsToForward, TLRPC.WebPage webPage, boolean notify, int scheduleDate, ReplyQuote quote, boolean cancel, long payStars, boolean animated) {
+-        showFieldPanel(show, messageObjectToReply, messageObjectToEdit, messageObjectsToForward, webPage, notify, scheduleDate, quote, cancel, payStars, null, animated);
++        showFieldPanel(show, messageObjectToReply, messageObjectToEdit, messageObjectsToForward, webPage, notify, scheduleDate, quote, cancel, payStars, animated, false, false);
++    }
++    public void showFieldPanel(boolean show, MessageObject messageObjectToReply, MessageObject messageObjectToEdit, ArrayList<MessageObject> messageObjectsToForward, TLRPC.WebPage webPage, boolean notify, int scheduleDate, ReplyQuote quote, boolean cancel, long payStars, boolean animated, boolean hideForwardSendersName, boolean hideCaption) {
++        showFieldPanel(show, messageObjectToReply, messageObjectToEdit, messageObjectsToForward, webPage, notify, scheduleDate, quote, cancel, payStars, null, animated, hideForwardSendersName, hideCaption);
+     }
+ 
+     private int fieldPanelShown;
+ 
+-    public void showFieldPanel(boolean show, MessageObject messageObjectToReply, MessageObject messageObjectToEdit, ArrayList<MessageObject> messageObjectsToForward, TLRPC.WebPage webPage, boolean notify, int scheduleDate, ReplyQuote quote, boolean cancel, long payStars, MessageSuggestionParams suggestionParams, boolean animated) {
++    public void showFieldPanel(boolean show, MessageObject messageObjectToReply, MessageObject messageObjectToEdit, ArrayList<MessageObject> messageObjectsToForward, TLRPC.WebPage webPage, boolean notify, int scheduleDate, ReplyQuote quote, boolean cancel, long payStars, MessageSuggestionParams suggestionParams, boolean animated , boolean hideForwardSendersName, boolean hideCaption) {
+         if (chatActivityEnterView == null) {
+             return;
+         }
+ 
++        this.forwardingHideForwardSendersName = hideForwardSendersName;
++        this.forwardingHideCaption = hideCaption;
++
+         chatActivityEnterView.setSuggestionButtonVisible(!show && ChatObject.isMonoForum(currentChat), animated);
+ 
+         if (mentionContainer != null) {
+@@ -16001,6 +16014,8 @@ public class ChatActivity extends BaseFragment implements
+ 
+                 if (messagePreviewParams == null) {
+                     messagePreviewParams = new MessagePreviewParams(currentEncryptedChat != null, isPeerNoForwards(), ChatObject.isMonoForum(currentChat));
++                    messagePreviewParams.hideForwardSendersName = hideForwardSendersName;
++                    messagePreviewParams.hideCaption = hideCaption;
+                     messagePreviewParams.attach(forwardingPreviewView);
+                 }
+                 messagePreviewParams.updateForward(messageObjectsToForward, dialog_id);
+@@ -32588,6 +32603,7 @@ public class ChatActivity extends BaseFragment implements
+                         case OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC:
+                         case OPTION_SHARE:
+                         case OPTION_FORWARD:
++                        case OPTION_FORWARD_NO_QUOTE:
+                         case OPTION_REPLY:
+                             options.remove(i);
+                             items.remove(i);
+@@ -34990,7 +35006,8 @@ public class ChatActivity extends BaseFragment implements
+                 createDeleteMessagesAlert(selectedObject, selectedObjectGroup, true);
+                 break;
+             }
+-            case OPTION_FORWARD: {
++            case OPTION_FORWARD:
++            case OPTION_FORWARD_NO_QUOTE: {
+                 if (getMessagesController().isFrozen()) {
+                     AccountFrozenAlert.show(currentAccount);
+                     selectedObject = null;
+@@ -35000,6 +35017,8 @@ public class ChatActivity extends BaseFragment implements
+                 }
+                 forwardingMessage = selectedObject;
+                 forwardingMessageGroup = selectedObjectGroup;
++                forwardingHideForwardSendersName = option == OPTION_FORWARD_NO_QUOTE;
++                forwardingHideCaption = option == OPTION_FORWARD_NO_QUOTE;
+                 Bundle args = new Bundle();
+                 args.putBoolean("onlySelect", true);
+                 args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
+@@ -36212,7 +36231,7 @@ public class ChatActivity extends BaseFragment implements
+                         };
+                         chatActivity.showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
+                     } else {
+-                        chatActivity.showFieldPanelForForward(true, fmessages);
++                        chatActivity.showFieldPanelForForward(true, fmessages, forwardingHideForwardSendersName, forwardingHideCaption);
+                     }
+                     if (chatActivity.getDialogId() == getDialogId() && !AndroidUtilities.isTablet()) {
+                         removeSelfFromStack();
+@@ -36240,7 +36259,7 @@ public class ChatActivity extends BaseFragment implements
+                 if (fragment.isQuote && replyingMessageObject != null) {
+                     showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
+                 } else {
+-                    showFieldPanelForForward(true, fmessages);
++                    showFieldPanelForForward(true, fmessages, forwardingHideForwardSendersName, forwardingHideCaption);
+                 }
+                 if (AndroidUtilities.isTablet()) {
+                     hideActionMode();
+@@ -47673,6 +47692,9 @@ public class ChatActivity extends BaseFragment implements
+                     items.add(LocaleController.getString(R.string.Forward));
+                     options.add(OPTION_FORWARD);
+                     icons.add(R.drawable.msg_forward);
++                    items.add(LocaleController.getString(R.string.ForwardNoQuote));
++                    options.add(OPTION_FORWARD_NO_QUOTE);
++                    icons.add(R.drawable.msg_forward);
+                 }
+                 if (allowUnpin) {
+                     items.add(LocaleController.getString(R.string.UnpinMessage));
+diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
+index a7b081f10..d8bb195ab 100644
+--- a/TMessagesProj/src/main/res/values/strings.xml
++++ b/TMessagesProj/src/main/res/values/strings.xml
+@@ -12126,4 +12126,5 @@
+     <string name="AdsInfoCompactLaunchTitle">Easy to Launch</string>
+     <string name="AdsInfoCompactLaunchText">Anyone can launch ads — even with minimal budgets.</string>
+     <string name="AdsInfoCompactButton">Launch your Ad</string>
++    <string name="ForwardNoQuote">Fwd (no quote)</string>
+ </resources>
+-- 
+2.56.1.windows.1
+
