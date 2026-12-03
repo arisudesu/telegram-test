@@ -1,6 +1,6 @@
-From ff1d5f0c80ab436035d4e87a01e889fcf49ff9b5 Mon Sep 17 00:00:00 2001
+From a96ea1d2dedb2bff8682bc66b892ec3891040165 Mon Sep 17 00:00:00 2001
 From: Arisu Desu <arisudesu@users.noreply.github.com>
-Date: Thu, 3 Dec 2026 14:14:38 +0300
+Date: Thu, 3 Dec 2026 16:41:34 +0300
 Subject: [PATCH] Folder icons experimental
 
 ---
@@ -9,6 +9,7 @@ Subject: [PATCH] Folder icons experimental
  .../telegram/messenger/MessagesStorage.java   |  42 +++++++-
  .../ui/Components/FilterTabsView.java         |  97 ++++++++++++++----
  .../java/org/telegram/ui/DialogsActivity.java |   4 +-
+ .../java/org/telegram/ui/NewsActivity.java    |   4 +-
  .../res/drawable-xxhdpi/filter_airplane.png   | Bin 0 -> 1387 bytes
  .../main/res/drawable-xxhdpi/filter_all.png   | Bin 0 -> 1702 bytes
  .../main/res/drawable-xxhdpi/filter_book.png  | Bin 0 -> 1118 bytes
@@ -40,7 +41,7 @@ Subject: [PATCH] Folder icons experimental
  .../res/drawable-xxhdpi/filter_unread.png     | Bin 0 -> 1417 bytes
  .../main/res/drawable-xxhdpi/filter_work.png  | Bin 0 -> 1147 bytes
  .../tgnet/test/TestDatabaseMigration.kt       |   2 +-
- 36 files changed, 129 insertions(+), 27 deletions(-)
+ 37 files changed, 131 insertions(+), 29 deletions(-)
  create mode 100644 TMessagesProj/src/main/res/drawable-xxhdpi/filter_airplane.png
  create mode 100644 TMessagesProj/src/main/res/drawable-xxhdpi/filter_all.png
  create mode 100644 TMessagesProj/src/main/res/drawable-xxhdpi/filter_book.png
@@ -485,6 +486,21 @@ index e82cd85dc..5c9ce7876 100644
                      }
                  }
                  if (stableId >= 0) {
+diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+index 6fb403be9..e499615f8 100644
+--- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
++++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
+@@ -2781,8 +2781,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+                 return !searching;
+             }
+         });
+-        view.addTab(0, 0, getString(R.string.NewsForYou), false, false, false);
+-        view.addTab(1, 1, getString(R.string.Added), false, false, false);
++        view.addTab(0, 0, getString(R.string.NewsForYou), false, false, false, null);
++        view.addTab(1, 1, getString(R.string.Added), false, false, false, null);
+         view.finishAddingTabs(false);
+         view.selectTabWithId(0, 1f);
+         return view;
 diff --git a/TMessagesProj/src/main/res/drawable-xxhdpi/filter_airplane.png b/TMessagesProj/src/main/res/drawable-xxhdpi/filter_airplane.png
 new file mode 100644
 index 0000000000000000000000000000000000000000..8089b77d45f070d003055f5371426f1450bd686a
