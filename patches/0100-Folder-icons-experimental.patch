@@ -1,4 +1,4 @@
-From 1bde2232ce98627e8e6f8bfdfd40b2031d5878b4 Mon Sep 17 00:00:00 2001
+From ff1d5f0c80ab436035d4e87a01e889fcf49ff9b5 Mon Sep 17 00:00:00 2001
 From: Arisu Desu <arisudesu@users.noreply.github.com>
 Date: Thu, 3 Dec 2026 14:14:38 +0300
 Subject: [PATCH] Folder icons experimental
@@ -73,7 +73,7 @@ Subject: [PATCH] Folder icons experimental
  create mode 100644 TMessagesProj/src/main/res/drawable-xxhdpi/filter_work.png
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java
-index 6a13dc93c..913e207c0 100644
+index 3078aa757..00e1e87be 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java
 @@ -426,7 +426,7 @@ public class DatabaseMigrationHelper {
@@ -85,7 +85,7 @@ index 6a13dc93c..913e207c0 100644
              database.executeFast("CREATE TABLE IF NOT EXISTS dialog_filter_ep(id INTEGER, peer INTEGER, PRIMARY KEY (id, peer))").stepThis().dispose();
              database.executeFast("PRAGMA user_version = 65").stepThis().dispose();
              version = 65;
-@@ -1722,6 +1722,14 @@ public class DatabaseMigrationHelper {
+@@ -1739,6 +1739,14 @@ public class DatabaseMigrationHelper {
          return version;
      }
  
@@ -97,14 +97,14 @@ index 6a13dc93c..913e207c0 100644
 +        }
 +    }
 +
-     private static boolean hasColumn(SQLiteDatabase database, String table, String column) throws Exception {
-         SQLiteCursor cursor = database.queryFinalized("PRAGMA table_info(" + table + ")");
-         try {
+     // Runs one migration statement and logs how long it took, to see on testers' devices where the time goes.
+     private static void executeTimed(SQLiteDatabase database, String sql) throws Exception {
+         final long start = System.currentTimeMillis();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index ec7683573..e9641a2ca 100644
+index 6ed27188f..fb686d695 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1290,6 +1290,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1124,6 +1124,7 @@ public class MessagesController extends BaseController implements NotificationCe
          public ArrayList<TLRPC.Dialog> dialogsForward = new ArrayList<>();
          public int color;
          public boolean title_noanimate;
@@ -113,10 +113,10 @@ index ec7683573..e9641a2ca 100644
          public ArrayList<TL_chatlists.TL_exportedChatlistInvite> invites = null;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 07716f345..0a10150eb 100644
+index 9bbf3de14..f27128f24 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -384,6 +384,16 @@ public class MessagesStorage extends BaseController {
+@@ -389,6 +389,16 @@ public class MessagesStorage extends BaseController {
                          throw new RuntimeException("malformed");
                      }
                  }
@@ -133,16 +133,16 @@ index 07716f345..0a10150eb 100644
              }
              databaseCreated = true;
          } catch (Exception e) {
-@@ -585,7 +595,7 @@ public class MessagesStorage extends BaseController {
-         database.executeFast("CREATE INDEX IF NOT EXISTS folder_id_idx_4_dialogs ON dialogs(folder_id);").stepThis().dispose();
+@@ -596,7 +606,7 @@ public class MessagesStorage extends BaseController {
          database.executeFast("CREATE INDEX IF NOT EXISTS flags_idx_4_dialogs ON dialogs(flags);").stepThis().dispose();
+         database.executeFast("CREATE INDEX IF NOT EXISTS folder_pinned_date_idx_dialogs ON dialogs(folder_id, pinned, date);").stepThis().dispose();
  
 -        database.executeFast("CREATE TABLE dialog_filter(id INTEGER PRIMARY KEY, ord INTEGER, unread_count INTEGER, flags INTEGER, title TEXT, color INTEGER DEFAULT -1, entities BLOB, noanimate INTEGER)").stepThis().dispose();
 +        database.executeFast("CREATE TABLE dialog_filter(id INTEGER PRIMARY KEY, ord INTEGER, unread_count INTEGER, flags INTEGER, title TEXT, color INTEGER DEFAULT -1, entities BLOB, noanimate INTEGER, emoticon TEXT)").stepThis().dispose();
          database.executeFast("CREATE TABLE dialog_filter_ep(id INTEGER, peer INTEGER, PRIMARY KEY (id, peer))").stepThis().dispose();
          database.executeFast("CREATE TABLE dialog_filter_pin_v2(id INTEGER, peer INTEGER, pin INTEGER, PRIMARY KEY (id, peer))").stepThis().dispose();
  
-@@ -803,6 +813,10 @@ public class MessagesStorage extends BaseController {
+@@ -1236,6 +1246,10 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -153,7 +153,7 @@ index 07716f345..0a10150eb 100644
      private void cleanupInternal(boolean deleteFiles) {
          if (deleteFiles) {
              reset();
-@@ -2690,7 +2704,7 @@ public class MessagesStorage extends BaseController {
+@@ -3182,7 +3196,7 @@ public class MessagesStorage extends BaseController {
  
                  usersToLoad.add(getUserConfig().getClientUserId());
  
@@ -162,7 +162,7 @@ index 07716f345..0a10150eb 100644
  
                  boolean updateCounters = false;
                  boolean hasDefaultFilter = false;
-@@ -2709,6 +2723,11 @@ public class MessagesStorage extends BaseController {
+@@ -3201,6 +3215,11 @@ public class MessagesStorage extends BaseController {
                          buff.reuse();
                      }
                      filter.title_noanimate = filtersCursor.intValue(7) == 1;
@@ -174,7 +174,7 @@ index 07716f345..0a10150eb 100644
                      dialogFilters.add(filter);
                      dialogFiltersMap.put(filter.id, filter);
                      filtersById.put(filter.id, filter);
-@@ -2778,7 +2797,7 @@ public class MessagesStorage extends BaseController {
+@@ -3270,7 +3289,7 @@ public class MessagesStorage extends BaseController {
                      dialogFiltersMap.put(filter.id, filter);
                      filtersById.put(filter.id, filter);
  
@@ -183,7 +183,7 @@ index 07716f345..0a10150eb 100644
                      state.bindInteger(1, filter.id);
                      state.bindInteger(2, filter.order);
                      state.bindInteger(3, filter.unreadCount);
-@@ -2790,6 +2809,11 @@ public class MessagesStorage extends BaseController {
+@@ -3282,6 +3301,11 @@ public class MessagesStorage extends BaseController {
                      entitiesVector.serializeToStream(entitiesBuffer);
                      state.bindByteBuffer(7, entitiesBuffer);
                      state.bindInteger(8, filter.title_noanimate ? 1 : 0);
@@ -195,7 +195,7 @@ index 07716f345..0a10150eb 100644
                      state.stepThis().dispose();
                      state = null;
                      entitiesBuffer.reuse();
-@@ -3297,7 +3321,7 @@ public class MessagesStorage extends BaseController {
+@@ -3789,7 +3813,7 @@ public class MessagesStorage extends BaseController {
                  dialogFiltersMap.put(filter.id, filter);
              }
  
@@ -204,7 +204,7 @@ index 07716f345..0a10150eb 100644
              state.bindInteger(1, filter.id);
              state.bindInteger(2, filter.order);
              state.bindInteger(3, filter.unreadCount);
-@@ -3310,6 +3334,11 @@ public class MessagesStorage extends BaseController {
+@@ -3802,6 +3826,11 @@ public class MessagesStorage extends BaseController {
              entitiesVector.serializeToStream(entitiesBuffer);
              state.bindByteBuffer(7, entitiesBuffer);
              state.bindInteger(8, filter.title_noanimate ? 1 : 0);
@@ -216,7 +216,7 @@ index 07716f345..0a10150eb 100644
              state.step();
              state.dispose();
              entitiesBuffer.reuse();
-@@ -3465,6 +3494,10 @@ public class MessagesStorage extends BaseController {
+@@ -3957,6 +3986,10 @@ public class MessagesStorage extends BaseController {
                              changed = true;
                              unreadChanged = true;
                          }
@@ -227,7 +227,7 @@ index 07716f345..0a10150eb 100644
  
                          HashSet<Long> existingIds = new HashSet<>(filter.alwaysShow);
                          existingIds.addAll(filter.neverShow);
-@@ -3598,6 +3631,7 @@ public class MessagesStorage extends BaseController {
+@@ -4090,6 +4123,7 @@ public class MessagesStorage extends BaseController {
                          filter.title_noanimate = newFilter.title_noanimate;
                          filter.color = (newFilter.flags & 134217728) != 0 ? newFilter.color : -1;
                          filter.pendingUnreadCount = -1;
@@ -236,7 +236,7 @@ index 07716f345..0a10150eb 100644
                              if (c == 0) {
                                  for (int b = 0, N2 = newFilter.pinned_peers.size(); b < N2; b++) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
-index 400082c69..0db324ea2 100644
+index b50dd67bc..0b04cbd0b 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/Components/FilterTabsView.java
 @@ -12,6 +12,8 @@ import static org.telegram.messenger.AndroidUtilities.dp;
@@ -248,7 +248,7 @@ index 400082c69..0db324ea2 100644
  import android.animation.Animator;
  import android.animation.AnimatorListenerAdapter;
  import android.animation.AnimatorSet;
-@@ -125,6 +127,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -129,6 +131,8 @@ public class FilterTabsView extends FrameLayout {
          public boolean isDefault;
          public boolean isLocked;
          public boolean noanimate;
@@ -257,7 +257,7 @@ index 400082c69..0db324ea2 100644
  
          public Tab(int i, CharSequence title, boolean noanimate) {
              this.id = i;
-@@ -133,7 +137,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -137,7 +141,8 @@ public class FilterTabsView extends FrameLayout {
          }
  
          public int getWidth(boolean store) {
@@ -267,7 +267,7 @@ index 400082c69..0db324ea2 100644
              int c;
              if (store) {
                  c = delegate.getTabCounter(id);
-@@ -156,7 +161,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -160,7 +165,7 @@ public class FilterTabsView extends FrameLayout {
              } else {
                  counterResultWidth = !isDefault && isEditing ? dp(TAB_COUNTER_HEIGHT - 5) : 0;
              }
@@ -276,7 +276,7 @@ index 400082c69..0db324ea2 100644
  
              return Math.max(dp(16), width);
          }
-@@ -178,6 +183,43 @@ public class FilterTabsView extends FrameLayout {
+@@ -182,6 +187,43 @@ public class FilterTabsView extends FrameLayout {
      private static final float TAB_INTERNAL_PADDING = 12.5f;
      private static final float TAB_COUNTER_HEIGHT = 17.333f;
  
@@ -320,7 +320,7 @@ index 400082c69..0db324ea2 100644
      public class TabView extends View {
  
          public ValueAnimator changeAnimator;
-@@ -236,6 +278,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -240,6 +282,8 @@ public class FilterTabsView extends FrameLayout {
          private float rotation;
          private float progressToLocked;
  
@@ -329,7 +329,7 @@ index 400082c69..0db324ea2 100644
          public TabView(Context context) {
              super(context);
          }
-@@ -244,6 +288,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -248,6 +292,7 @@ public class FilterTabsView extends FrameLayout {
              currentTab = tab;
              currentPosition = position;
              setContentDescription(tab.title);
@@ -337,7 +337,7 @@ index 400082c69..0db324ea2 100644
              requestLayout();
  
              if (currentNoanimate != (currentTab != null && currentTab.noanimate)) {
-@@ -387,8 +432,18 @@ public class FilterTabsView extends FrameLayout {
+@@ -391,8 +436,18 @@ public class FilterTabsView extends FrameLayout {
              }
  
              tabCounterVisible = (countWidth != 0 && !animateCounterRemove) ? (counterText != null ? 1.0f : editingStartAnimationProgress) : 0;
@@ -358,7 +358,7 @@ index 400082c69..0db324ea2 100644
              if (animateTextX) {
                  textX = textX * changeProgress + animateFromTextX * (1f - changeProgress);
              }
-@@ -408,8 +463,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -412,8 +467,8 @@ public class FilterTabsView extends FrameLayout {
                  if (titleAnimateStableLayout != null) {
                      canvas.save();
                      canvas.translate(textX + textOffsetX + titleOffsetX, (getMeasuredHeight() - textHeight) / 2f + 1);
@@ -369,7 +369,7 @@ index 400082c69..0db324ea2 100644
                      canvas.restore();
                  }
                  if (titleAnimateInLayout != null) {
-@@ -417,8 +472,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -421,8 +476,8 @@ public class FilterTabsView extends FrameLayout {
                      int alpha = textPaint.getAlpha();
                      textPaint.setAlpha((int) (alpha * (animateTextChangeOut ? 1f - changeProgress : changeProgress)));
                      canvas.translate(textX + textOffsetX + titleOffsetX, (getMeasuredHeight() - textHeight) / 2f + 1);
@@ -380,7 +380,7 @@ index 400082c69..0db324ea2 100644
                      canvas.restore();
                      textPaint.setAlpha(alpha);
                  }
-@@ -427,8 +482,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -431,8 +486,8 @@ public class FilterTabsView extends FrameLayout {
                      int alpha = textPaint.getAlpha();
                      textPaint.setAlpha((int) (alpha * (animateTextChangeOut ? changeProgress : 1f - changeProgress)));
                      canvas.translate(textX + textOffsetX + titleOffsetX, (getMeasuredHeight() - textHeight) / 2f + 1);
@@ -391,7 +391,7 @@ index 400082c69..0db324ea2 100644
                      canvas.restore();
                      textPaint.setAlpha(alpha);
                  }
-@@ -436,8 +491,8 @@ public class FilterTabsView extends FrameLayout {
+@@ -440,8 +495,8 @@ public class FilterTabsView extends FrameLayout {
                  if (textLayout != null) {
                      canvas.save();
                      canvas.translate(textX + textOffsetX, (getMeasuredHeight() - textHeight) / 2f + 1);
@@ -402,7 +402,7 @@ index 400082c69..0db324ea2 100644
                      canvas.restore();
                  }
              }
-@@ -468,11 +523,11 @@ public class FilterTabsView extends FrameLayout {
+@@ -472,11 +527,11 @@ public class FilterTabsView extends FrameLayout {
                      titleWidth = animateFromTitleWidth * (1f - changeProgress) + currentTab.titleWidth * changeProgress;
                  }
                  if (animateTextChange && titleAnimateOutLayout == null) {
@@ -417,7 +417,7 @@ index 400082c69..0db324ea2 100644
  
                  if (showRemove && (isEditing || editingStartAnimationProgress != 0) && counterText == null) {
                      counterPaint.setAlpha((int) (editingStartAnimationProgress * 255));
-@@ -485,6 +540,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -489,6 +544,7 @@ public class FilterTabsView extends FrameLayout {
                  if (animateCounterReplace) {
                      counterWidth = animateFromCounterWidth * (1f - changeProgress) + counterWidth * changeProgress;
                  }
@@ -425,7 +425,7 @@ index 400082c69..0db324ea2 100644
                  rect.set(x, countTop, x + w, countTop + dp(TAB_COUNTER_HEIGHT));
                  if (animateCounterEnter || animateCounterRemove) {
                      canvas.save();
-@@ -656,8 +712,9 @@ public class FilterTabsView extends FrameLayout {
+@@ -660,8 +716,9 @@ public class FilterTabsView extends FrameLayout {
              } else {
                  countWidth = 0;
              }
@@ -437,7 +437,7 @@ index 400082c69..0db324ea2 100644
  
              if (textX != lastTextX) {
                  animateTextX = true;
-@@ -1260,7 +1317,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1399,7 +1456,7 @@ public class FilterTabsView extends FrameLayout {
          return title;
      }
  
@@ -446,7 +446,7 @@ index 400082c69..0db324ea2 100644
          int position = tabs.size();
          if (position == 0 && selectedTabId == -1) {
              selectedTabId = id;
-@@ -1275,11 +1332,12 @@ public class FilterTabsView extends FrameLayout {
+@@ -1414,11 +1471,12 @@ public class FilterTabsView extends FrameLayout {
          Tab tab = new Tab(id, text(text, entities), noanimate);
          tab.isDefault = isDefault;
          tab.isLocked = isLocked;
@@ -460,7 +460,7 @@ index 400082c69..0db324ea2 100644
          int position = tabs.size();
          if (position == 0 && selectedTabId == -1) {
              selectedTabId = id;
-@@ -1294,6 +1352,7 @@ public class FilterTabsView extends FrameLayout {
+@@ -1433,6 +1491,7 @@ public class FilterTabsView extends FrameLayout {
          Tab tab = new Tab(id, text, noanimate);
          tab.isDefault = isDefault;
          tab.isLocked = isLocked;
@@ -469,10 +469,10 @@ index 400082c69..0db324ea2 100644
          tabs.add(tab);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index e6478ee82..16bd5aa56 100644
+index e82cd85dc..5c9ce7876 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6801,10 +6801,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6844,10 +6844,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  filterTabsView.removeTabs();
                  for (int a = 0, N = filters.size(); a < N; a++) {
                      if (filters.get(a).isDefault()) {
