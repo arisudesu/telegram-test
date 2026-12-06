@@ -1,7 +1,7 @@
-From bde85bd4d7d61ece79933eaf784ddb301702e62a Mon Sep 17 00:00:00 2001
+From ba21bb9d5a800e7523a22dc9c18e32473919957c Mon Sep 17 00:00:00 2001
 From: Arisu Desu <arisudesu@users.noreply.github.com>
-Date: Fri, 4 Dec 2026 01:59:51 +0300
-Subject: [PATCH] Forward without quote experimental
+Date: Mon, 7 Dec 2026 02:48:34 +0300
+Subject: [PATCH] Forward without quote (experimental)
 
 ---
  .../java/org/telegram/ui/ChatActivity.java    | 38 +++++++++++++++----
@@ -9,10 +9,10 @@ Subject: [PATCH] Forward without quote experimental
  2 files changed, 31 insertions(+), 8 deletions(-)
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-index ef506a690..057573292 100644
+index 9701c4efd..8d32abd54 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/ChatActivity.java
-@@ -835,6 +835,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -836,6 +836,8 @@ public class ChatActivity extends BaseFragment implements
      private CharSequence formwardingNameText;
      private MessageObject forwardingMessage;
      private MessageObject.GroupedMessages forwardingMessageGroup;
@@ -21,7 +21,7 @@ index ef506a690..057573292 100644
      private MessageObject.GroupedMessages replyingQuoteGroup;
      public MessageObject replyingTopMessage;
      private ReplyQuote replyingQuote;
-@@ -1302,6 +1304,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -1303,6 +1305,8 @@ public class ChatActivity extends BaseFragment implements
      public final static int OPTION_STOP_LIVE_LOCATION = 118;
      public final static int OPTION_GIFT_ONCHAIN_OFFER_DECLINE = 119;
  
@@ -30,7 +30,7 @@ index ef506a690..057573292 100644
      private final static int[] allowedNotificationsDuringChatListAnimations = new int[]{
              NotificationCenter.messagesRead,
              NotificationCenter.threadMessagesRead,
-@@ -11595,7 +11599,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -11604,7 +11608,7 @@ public class ChatActivity extends BaseFragment implements
          } else if (replyingMessageObject != null && replyingMessageObject != threadMessageObject) {
              showFieldPanelForReply(replyingMessageObject);
          } else if (messagePreviewParams != null && messagePreviewParams.forwardMessages != null) {
@@ -39,7 +39,7 @@ index ef506a690..057573292 100644
          } else if (editingMessageObject != null) {
              showFieldPanelForEdit(true, editingMessageObject);
          } else {
-@@ -15549,7 +15553,10 @@ public class ChatActivity extends BaseFragment implements
+@@ -15558,7 +15562,10 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void showFieldPanelForForward(boolean show, ArrayList<MessageObject> messageObjectsToForward) {
@@ -51,7 +51,7 @@ index ef506a690..057573292 100644
      }
  
      public void showFieldPanelForReply(MessageObject messageObjectToReply) {
-@@ -15566,20 +15573,26 @@ public class ChatActivity extends BaseFragment implements
+@@ -15575,20 +15582,26 @@ public class ChatActivity extends BaseFragment implements
      }
  
      public void showFieldPanelForSuggestionParams(MessageSuggestionParams suggestionParams) {
@@ -81,7 +81,7 @@ index ef506a690..057573292 100644
          chatActivityEnterView.setSuggestionButtonVisible(!show && ChatObject.isMonoForum(currentChat), animated);
  
          if (mentionContainer != null) {
-@@ -16001,6 +16014,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -16010,6 +16023,8 @@ public class ChatActivity extends BaseFragment implements
  
                  if (messagePreviewParams == null) {
                      messagePreviewParams = new MessagePreviewParams(currentEncryptedChat != null, isPeerNoForwards(), ChatObject.isMonoForum(currentChat));
@@ -90,7 +90,7 @@ index ef506a690..057573292 100644
                      messagePreviewParams.attach(forwardingPreviewView);
                  }
                  messagePreviewParams.updateForward(messageObjectsToForward, dialog_id);
-@@ -32588,6 +32603,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -32593,6 +32608,7 @@ public class ChatActivity extends BaseFragment implements
                          case OPTION_SAVE_TO_DOWNLOADS_OR_MUSIC:
                          case OPTION_SHARE:
                          case OPTION_FORWARD:
@@ -98,7 +98,7 @@ index ef506a690..057573292 100644
                          case OPTION_REPLY:
                              options.remove(i);
                              items.remove(i);
-@@ -34990,7 +35006,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -34995,7 +35011,8 @@ public class ChatActivity extends BaseFragment implements
                  createDeleteMessagesAlert(selectedObject, selectedObjectGroup, true);
                  break;
              }
@@ -108,7 +108,7 @@ index ef506a690..057573292 100644
                  if (getMessagesController().isFrozen()) {
                      AccountFrozenAlert.show(currentAccount);
                      selectedObject = null;
-@@ -35000,6 +35017,8 @@ public class ChatActivity extends BaseFragment implements
+@@ -35005,6 +35022,8 @@ public class ChatActivity extends BaseFragment implements
                  }
                  forwardingMessage = selectedObject;
                  forwardingMessageGroup = selectedObjectGroup;
@@ -117,7 +117,7 @@ index ef506a690..057573292 100644
                  Bundle args = new Bundle();
                  args.putBoolean("onlySelect", true);
                  args.putInt("dialogsType", DialogsActivity.DIALOGS_TYPE_FORWARD);
-@@ -36212,7 +36231,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -36217,7 +36236,7 @@ public class ChatActivity extends BaseFragment implements
                          };
                          chatActivity.showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
                      } else {
@@ -126,7 +126,7 @@ index ef506a690..057573292 100644
                      }
                      if (chatActivity.getDialogId() == getDialogId() && !AndroidUtilities.isTablet()) {
                          removeSelfFromStack();
-@@ -36240,7 +36259,7 @@ public class ChatActivity extends BaseFragment implements
+@@ -36245,7 +36264,7 @@ public class ChatActivity extends BaseFragment implements
                  if (fragment.isQuote && replyingMessageObject != null) {
                      showFieldPanelForReplyQuote(replyingMessageObject, replyingQuote);
                  } else {
@@ -135,7 +135,7 @@ index ef506a690..057573292 100644
                  }
                  if (AndroidUtilities.isTablet()) {
                      hideActionMode();
-@@ -47673,6 +47692,9 @@ public class ChatActivity extends BaseFragment implements
+@@ -47678,6 +47697,9 @@ public class ChatActivity extends BaseFragment implements
                      items.add(LocaleController.getString(R.string.Forward));
                      options.add(OPTION_FORWARD);
                      icons.add(R.drawable.msg_forward);
@@ -146,10 +146,10 @@ index ef506a690..057573292 100644
                  if (allowUnpin) {
                      items.add(LocaleController.getString(R.string.UnpinMessage));
 diff --git a/TMessagesProj/src/main/res/values/strings.xml b/TMessagesProj/src/main/res/values/strings.xml
-index a7b081f10..d8bb195ab 100644
+index 9f392dedc..bd91e054b 100644
 --- a/TMessagesProj/src/main/res/values/strings.xml
 +++ b/TMessagesProj/src/main/res/values/strings.xml
-@@ -12126,4 +12126,5 @@
+@@ -12135,4 +12135,5 @@
      <string name="AdsInfoCompactLaunchTitle">Easy to Launch</string>
      <string name="AdsInfoCompactLaunchText">Anyone can launch ads — even with minimal budgets.</string>
      <string name="AdsInfoCompactButton">Launch your Ad</string>

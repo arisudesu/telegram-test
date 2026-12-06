@@ -1,8 +1,22 @@
+From 8071ca6782d86f4d8e0e247b5ac99d44a611193b Mon Sep 17 00:00:00 2001
+From: Arisu Desu <arisudesu@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 02:44:02 +0300
+Subject: [PATCH] Customization: applicationId (2)
+
+---
+ gradle.properties | 2 +-
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+
 diff --git a/gradle.properties b/gradle.properties
-index 06937353a..08a28f900 100644
+index 7af180527..20297cf94 100644
 --- a/gradle.properties
 +++ b/gradle.properties
-@@ -18,2 +18,2 @@ APP_VERSION_NAME=12.7.3
+@@ -18,4 +18,4 @@
 -APP_PACKAGE=org.telegram.messenger
 +APP_PACKAGE=dev.arisu.telegram
  IS_PRIVATE=false
+ RELEASE_KEY_PASSWORD=android
+ RELEASE_KEY_ALIAS=androidkey
+-- 
+2.56.1.windows.1
+

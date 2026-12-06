@@ -1,7 +1,7 @@
-From a96ea1d2dedb2bff8682bc66b892ec3891040165 Mon Sep 17 00:00:00 2001
+From b1e93aba6ed96f885b91f0e08a2eec230701150c Mon Sep 17 00:00:00 2001
 From: Arisu Desu <arisudesu@users.noreply.github.com>
-Date: Thu, 3 Dec 2026 16:41:34 +0300
-Subject: [PATCH] Folder icons experimental
+Date: Mon, 7 Dec 2026 02:48:15 +0300
+Subject: [PATCH] Folder icons (experimental)
 
 ---
  .../messenger/DatabaseMigrationHelper.java    |  10 +-
@@ -74,7 +74,7 @@ Subject: [PATCH] Folder icons experimental
  create mode 100644 TMessagesProj/src/main/res/drawable-xxhdpi/filter_work.png
 
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java b/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java
-index 3078aa757..00e1e87be 100644
+index 1a820891a..ba5b0dba2 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/DatabaseMigrationHelper.java
 @@ -426,7 +426,7 @@ public class DatabaseMigrationHelper {
@@ -86,7 +86,7 @@ index 3078aa757..00e1e87be 100644
              database.executeFast("CREATE TABLE IF NOT EXISTS dialog_filter_ep(id INTEGER, peer INTEGER, PRIMARY KEY (id, peer))").stepThis().dispose();
              database.executeFast("PRAGMA user_version = 65").stepThis().dispose();
              version = 65;
-@@ -1739,6 +1739,14 @@ public class DatabaseMigrationHelper {
+@@ -1752,6 +1752,14 @@ public class DatabaseMigrationHelper {
          return version;
      }
  
@@ -102,10 +102,10 @@ index 3078aa757..00e1e87be 100644
      private static void executeTimed(SQLiteDatabase database, String sql) throws Exception {
          final long start = System.currentTimeMillis();
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-index 6ed27188f..fb686d695 100644
+index 1079857e3..0758958c6 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
-@@ -1124,6 +1124,7 @@ public class MessagesController extends BaseController implements NotificationCe
+@@ -1126,6 +1126,7 @@ public class MessagesController extends BaseController implements NotificationCe
          public ArrayList<TLRPC.Dialog> dialogsForward = new ArrayList<>();
          public int color;
          public boolean title_noanimate;
@@ -114,10 +114,10 @@ index 6ed27188f..fb686d695 100644
          public ArrayList<TL_chatlists.TL_exportedChatlistInvite> invites = null;
  
 diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-index 9bbf3de14..f27128f24 100644
+index f6c12cae9..6efb40a1c 100644
 --- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
 +++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesStorage.java
-@@ -389,6 +389,16 @@ public class MessagesStorage extends BaseController {
+@@ -390,6 +390,16 @@ public class MessagesStorage extends BaseController {
                          throw new RuntimeException("malformed");
                      }
                  }
@@ -134,16 +134,16 @@ index 9bbf3de14..f27128f24 100644
              }
              databaseCreated = true;
          } catch (Exception e) {
-@@ -596,7 +606,7 @@ public class MessagesStorage extends BaseController {
-         database.executeFast("CREATE INDEX IF NOT EXISTS flags_idx_4_dialogs ON dialogs(flags);").stepThis().dispose();
+@@ -599,7 +609,7 @@ public class MessagesStorage extends BaseController {
          database.executeFast("CREATE INDEX IF NOT EXISTS folder_pinned_date_idx_dialogs ON dialogs(folder_id, pinned, date);").stepThis().dispose();
+         database.executeFast("CREATE INDEX IF NOT EXISTS folder_users_date_idx_dialogs ON dialogs(folder_id, date DESC) WHERE did > 0;").stepThis().dispose();
  
 -        database.executeFast("CREATE TABLE dialog_filter(id INTEGER PRIMARY KEY, ord INTEGER, unread_count INTEGER, flags INTEGER, title TEXT, color INTEGER DEFAULT -1, entities BLOB, noanimate INTEGER)").stepThis().dispose();
 +        database.executeFast("CREATE TABLE dialog_filter(id INTEGER PRIMARY KEY, ord INTEGER, unread_count INTEGER, flags INTEGER, title TEXT, color INTEGER DEFAULT -1, entities BLOB, noanimate INTEGER, emoticon TEXT)").stepThis().dispose();
          database.executeFast("CREATE TABLE dialog_filter_ep(id INTEGER, peer INTEGER, PRIMARY KEY (id, peer))").stepThis().dispose();
          database.executeFast("CREATE TABLE dialog_filter_pin_v2(id INTEGER, peer INTEGER, pin INTEGER, PRIMARY KEY (id, peer))").stepThis().dispose();
- 
-@@ -1236,6 +1246,10 @@ public class MessagesStorage extends BaseController {
+         database.executeFast("CREATE TABLE dialog_filter_cache(filter_id INTEGER, did INTEGER, date INTEGER, PRIMARY KEY (filter_id, did))").stepThis().dispose();
+@@ -1244,6 +1254,10 @@ public class MessagesStorage extends BaseController {
          });
      }
  
@@ -154,7 +154,7 @@ index 9bbf3de14..f27128f24 100644
      private void cleanupInternal(boolean deleteFiles) {
          if (deleteFiles) {
              reset();
-@@ -3182,7 +3196,7 @@ public class MessagesStorage extends BaseController {
+@@ -3365,7 +3379,7 @@ public class MessagesStorage extends BaseController {
  
                  usersToLoad.add(getUserConfig().getClientUserId());
  
@@ -163,7 +163,7 @@ index 9bbf3de14..f27128f24 100644
  
                  boolean updateCounters = false;
                  boolean hasDefaultFilter = false;
-@@ -3201,6 +3215,11 @@ public class MessagesStorage extends BaseController {
+@@ -3384,6 +3398,11 @@ public class MessagesStorage extends BaseController {
                          buff.reuse();
                      }
                      filter.title_noanimate = filtersCursor.intValue(7) == 1;
@@ -175,7 +175,7 @@ index 9bbf3de14..f27128f24 100644
                      dialogFilters.add(filter);
                      dialogFiltersMap.put(filter.id, filter);
                      filtersById.put(filter.id, filter);
-@@ -3270,7 +3289,7 @@ public class MessagesStorage extends BaseController {
+@@ -3453,7 +3472,7 @@ public class MessagesStorage extends BaseController {
                      dialogFiltersMap.put(filter.id, filter);
                      filtersById.put(filter.id, filter);
  
@@ -184,7 +184,7 @@ index 9bbf3de14..f27128f24 100644
                      state.bindInteger(1, filter.id);
                      state.bindInteger(2, filter.order);
                      state.bindInteger(3, filter.unreadCount);
-@@ -3282,6 +3301,11 @@ public class MessagesStorage extends BaseController {
+@@ -3465,6 +3484,11 @@ public class MessagesStorage extends BaseController {
                      entitiesVector.serializeToStream(entitiesBuffer);
                      state.bindByteBuffer(7, entitiesBuffer);
                      state.bindInteger(8, filter.title_noanimate ? 1 : 0);
@@ -196,7 +196,7 @@ index 9bbf3de14..f27128f24 100644
                      state.stepThis().dispose();
                      state = null;
                      entitiesBuffer.reuse();
-@@ -3789,7 +3813,7 @@ public class MessagesStorage extends BaseController {
+@@ -3972,7 +3996,7 @@ public class MessagesStorage extends BaseController {
                  dialogFiltersMap.put(filter.id, filter);
              }
  
@@ -205,7 +205,7 @@ index 9bbf3de14..f27128f24 100644
              state.bindInteger(1, filter.id);
              state.bindInteger(2, filter.order);
              state.bindInteger(3, filter.unreadCount);
-@@ -3802,6 +3826,11 @@ public class MessagesStorage extends BaseController {
+@@ -3985,6 +4009,11 @@ public class MessagesStorage extends BaseController {
              entitiesVector.serializeToStream(entitiesBuffer);
              state.bindByteBuffer(7, entitiesBuffer);
              state.bindInteger(8, filter.title_noanimate ? 1 : 0);
@@ -217,7 +217,7 @@ index 9bbf3de14..f27128f24 100644
              state.step();
              state.dispose();
              entitiesBuffer.reuse();
-@@ -3957,6 +3986,10 @@ public class MessagesStorage extends BaseController {
+@@ -4140,6 +4169,10 @@ public class MessagesStorage extends BaseController {
                              changed = true;
                              unreadChanged = true;
                          }
@@ -228,7 +228,7 @@ index 9bbf3de14..f27128f24 100644
  
                          HashSet<Long> existingIds = new HashSet<>(filter.alwaysShow);
                          existingIds.addAll(filter.neverShow);
-@@ -4090,6 +4123,7 @@ public class MessagesStorage extends BaseController {
+@@ -4273,6 +4306,7 @@ public class MessagesStorage extends BaseController {
                          filter.title_noanimate = newFilter.title_noanimate;
                          filter.color = (newFilter.flags & 134217728) != 0 ? newFilter.color : -1;
                          filter.pendingUnreadCount = -1;
@@ -470,10 +470,10 @@ index b50dd67bc..0b04cbd0b 100644
          tabs.add(tab);
      }
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-index e82cd85dc..5c9ce7876 100644
+index 6754bfedb..b1355d308 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/DialogsActivity.java
-@@ -6844,10 +6844,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
+@@ -6849,10 +6849,10 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                  filterTabsView.removeTabs();
                  for (int a = 0, N = filters.size(); a < N; a++) {
                      if (filters.get(a).isDefault()) {
@@ -487,10 +487,10 @@ index e82cd85dc..5c9ce7876 100644
                  }
                  if (stableId >= 0) {
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-index 6fb403be9..e499615f8 100644
+index 8b5bc7f14..1fedcdd72 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
 +++ b/TMessagesProj/src/main/java/org/telegram/ui/NewsActivity.java
-@@ -2781,8 +2781,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
+@@ -2969,8 +2969,8 @@ public class NewsActivity extends BaseFragment implements MainTabsActivity.TabFr
                  return !searching;
              }
          });

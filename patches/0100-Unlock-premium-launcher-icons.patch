@@ -1,3 +1,12 @@
+From ee299aad9d7627ace709cadfee9b6d240a21d8df Mon Sep 17 00:00:00 2001
+From: Arisu Desu <arisudesu@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 02:48:51 +0300
+Subject: [PATCH] Unlock premium launcher icons
+
+---
+ .../main/java/org/telegram/ui/LauncherIconController.java   | 6 +++---
+ 1 file changed, 3 insertions(+), 3 deletions(-)
+
 diff --git a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java b/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
 index 49bf82153..658a7c90e 100644
 --- a/TMessagesProj/src/main/java/org/telegram/ui/LauncherIconController.java
@@ -15,3 +24,6 @@ index 49bf82153..658a7c90e 100644
  
          public final String key;
          public final int background;
+-- 
+2.56.1.windows.1
+

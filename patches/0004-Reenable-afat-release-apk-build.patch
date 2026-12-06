@@ -1,8 +1,17 @@
+From ad4c3df94af91a808b71bfef64d78d9b0ce20f69 Mon Sep 17 00:00:00 2001
+From: Arisu Desu <arisudesu@users.noreply.github.com>
+Date: Mon, 7 Dec 2026 02:44:27 +0300
+Subject: [PATCH] Reenable afat release apk build
+
+---
+ Dockerfile | 2 ++
+ 1 file changed, 2 insertions(+)
+
 diff --git a/Dockerfile b/Dockerfile
-index d1478de20..fa4f53b7a 100644
+index 72c7ad85c..081916f8a 100644
 --- a/Dockerfile
 +++ b/Dockerfile
-@@ -46,7 +46,9 @@ CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
+@@ -44,7 +44,9 @@ CMD mkdir -p /home/source/TMessagesProj/build/outputs/apk && \
      gradle --parallel \
          :TMessagesProj_App:bundleBundleAfatRelease \
          :TMessagesProj_AppStandalone:assembleAfatStandalone \
@@ -12,3 +21,6 @@ index d1478de20..fa4f53b7a 100644
      cp -R /home/gradle/TMessagesProj_AppHuawei/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
      cp -R /home/gradle/TMessagesProj_AppStandalone/build/outputs/apk/. /home/source/TMessagesProj/build/outputs/apk && \
      cp -R /home/gradle/TMessagesProj_App/build/outputs/bundle/. /home/source/TMessagesProj/build/outputs/bundle && \
+-- 
+2.56.1.windows.1
+
