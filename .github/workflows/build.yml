@@ -28,9 +28,11 @@ jobs:
 
       - name: "Apply patches"
         run: |
-          for p in patches/*.patch; do
+          cd Telegram
+
+          for p in ../patches/*.patch; do
             echo "$p"
-            git apply --directory Telegram -p 1 "$p"
+            git am -3 "$p"
           done
 
       - name: "Free disk space"
