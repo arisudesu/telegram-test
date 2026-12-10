@@ -1,0 +1,71 @@
+From 052f8ea44c8c9e57f99c5473541654b77dc24428 Mon Sep 17 00:00:00 2001
+From: Mehran latifi <Mehran.latifi8383@gmail.com>
+Date: Sun, 8 Nov 2026 14:35:34 +0330
+Subject: [PATCH] Load the chat list page after page without skipping chats
+
+After a new login the chat list is loaded from the server a page at a
+time, and each page was asked for after the oldest message of the page
+before it. A page is not in the order of its messages' dates: a chat can
+be placed above its last message (by a draft, say). When such a chat had
+an old message, the next request went back to that date, and every chat
+between it and the end of the page was never loaded. Those chats, in the
+main list and in the archive alike, were missing until found by a
+search, and old chats such as deleted accounts showed up among the
+recent ones.
+
+The next page is now asked for after the last chat of the page, in the
+order the server sent them, as the API describes; the oldest message is
+used only when no chat of the page has its message in it.
+---
+ .../messenger/MessagesController.java         | 28 +++++++++++++++++++
+ 1 file changed, 28 insertions(+)
+
+diff --git a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+index 0758958c6..2f31e0c1b 100644
+--- a/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
++++ b/TMessagesProj/src/main/java/org/telegram/messenger/MessagesController.java
+@@ -11396,6 +11396,24 @@ public class MessagesController extends BaseController implements NotificationCe
+     private int DIALOGS_LOAD_TYPE_UNKNOWN = 3;
+     public static final int DIALOGS_LOAD_TYPE_FILTER_CACHE = 4;
+ 
++    /** The top message of the last dialog of a page that has it among the page's messages, null for none. */
++    private static TLRPC.Message findLastDialogMessage(TLRPC.messages_Dialogs dialogsRes) {
++        for (int a = dialogsRes.dialogs.size() - 1; a >= 0; a--) {
++            final TLRPC.Dialog dialog = dialogsRes.dialogs.get(a);
++            if (dialog == null || dialog.peer == null || dialog.top_message == 0) {
++                continue;
++            }
++            final long dialogId = MessageObject.getPeerId(dialog.peer);
++            for (int b = 0; b < dialogsRes.messages.size(); b++) {
++                final TLRPC.Message message = dialogsRes.messages.get(b);
++                if (message != null && message.date != 0 && message.id == dialog.top_message && message.peer_id != null && MessageObject.getPeerId(message.peer_id) == dialogId) {
++                    return message;
++                }
++            }
++        }
++        return null;
++    }
++
+     public void processLoadedDialogs(final TLRPC.messages_Dialogs dialogsRes, ArrayList<TLRPC.EncryptedChat> encChats, ArrayList<TLRPC.UserFull> fullUsers, int folderId, int offset, int count, int loadType, boolean resetEnd, boolean migrate, boolean fromCache) {
+         Utilities.stageQueue.postRunnable(() -> {
+             if (!firstGettingTask) {
+@@ -11510,6 +11528,16 @@ public class MessagesController extends BaseController implements NotificationCe
+                 long dialogsLoadOffsetChatId = 0;
+                 long dialogsLoadOffsetUserId = 0;
+                 long dialogsLoadOffsetAccess = 0;
++                // The next page starts after the last dialog of this one, in the order the server sent
++                // them. It was started after the oldest message of the page instead, and a page is not
++                // in the order of its messages' dates: a dialog can be placed above its last message
++                // (by a draft, say). When such a dialog had an old message, the next request went back
++                // to that date, and every dialog between it and the end of the page was never loaded:
++                // after a new login they were missing until found by a search.
++                final TLRPC.Message pageEnd = findLastDialogMessage(dialogsRes);
++                if (pageEnd != null) {
++                    lastMessage = pageEnd;
++                }
+                 if (lastMessage != null && lastMessage.id != dialogsLoadOffset[UserConfig.i_dialogsLoadOffsetId]) {
+                     totalDialogsLoadCount += dialogsRes.dialogs.size();
+                     dialogsLoadOffsetId = lastMessage.id;
+-- 
+2.56.1.windows.1
+
